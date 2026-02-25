@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend API Tester</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+        h2 { margin-top: 0; color: #333; }
+        input, select, textarea { display: block; width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background: #556B2F; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+        button:hover { background: #6b8e23; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .response { margin-top: 10px; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Backend API Tester</h1>
+    <p>Replace <code>APPS_SCRIPT_URL</code> with your deployed web app URL.</p>
+
+    <section id="loginSection">
+        <h2>Login</h2>
+        <select id="role">
+            <option value="Admin">Admin</option>
+            <option value="Zonal Mas'ul">Zonal Mas'ul</option>
+            <option value="Branch Mas'ul">Branch Mas'ul</option>
+        </select>
+        <input type="text" id="accessCode" placeholder="Access Code" value="Muntazir@Global">
+        <button onclick="login()">Login</button>
+        <div id="loginResponse" class="response"></div>
+    </section>
+
+    <section id="userInfo" style="display:none;">
+        <h2>Current User</h2>
+        <pre id="userDisplay"></pre>
+        <button onclick="logout()">Logout</button>
+    </section>
+
+    <section id="memberSection" style="display:none;">
+        <h2>Member Registration</h2>
+        <div class="row">
+            <div>
+                <input type="text" id="m_fullName" placeholder="Full Name" value="Test Member">
+                <input type="text" id="m_fatherName" placeholder="Father's Name" value="Test Father">
+                <select id="m_gender">
+                    <option value="Brother">Brother</option>
+                    <option value="Sister">Sister</option>
+                </select>
+                <input type="date" id="m_dob" value="2000-01-01">
+                <input type="text" id="m_placeOfBirth" placeholder="Place of Birth" value="Test City">
+                <input type="tel" id="m_phone" placeholder="Phone" value="123456789">
+                <input type="email" id="m_email" placeholder="Email" value="test@example.com">
+                <textarea id="m_address" placeholder="Address">Test Address</textarea>
+            </div>
+            <div>
+                <input type="text" id="m_state" placeholder="State" value="Test State">
+                <input type="text" id="m_lga" placeholder="LGA" value="Test LGA">
+                <input type="text" id="m_zone" placeholder="Zone" value="SOKOTO ZONE">
+                <input type="text" id="m_branch" placeholder="Branch Code" value="SK">
+                <input type="number" id="m_year" placeholder="Year" value="2025">
+                <select id="m_entryLevel">
+                    <option value="Bakiyatullah">Bakiyatullah</option>
+                    <option value="Ansarullah">Ansarullah</option>
+                    <option value="Ghalibun">Ghalibun</option>
+                </select>
+                <input type="text" id="m_guardianName" placeholder="Guardian Name" value="Test Guardian">
+                <input type="tel" id="m_guardianPhone" placeholder="Guardian Phone" value="987654321">
+                <textarea id="m_guardianAddress" placeholder="Guardian Address">Test Guardian Address</textarea>
+                <input type="file" id="m_photo" accept="image/*">
+            </div>
+        </div>
+        <button onclick="registerMember()">Register Member</button>
+        <div id="memberResponse" class="response"></div>
+    </section>
+
+    <section id="masulSection" style="display:none;">
+        <h2>Mas'ul Registration</h2>
+        <div class="row">
+            <div>
+                <input type="text" id="mas_fullName" placeholder="Full Name" value="Test Masul">
+                <input type="text" id="mas_fatherName" placeholder="Father's Name" value="Test Father">
+                <select id="mas_gender">
+                    <option value="Brother">Brother</option>
+                    <option value="Sister">Sister</option>
+                </select>
+                <input type="date" id="mas_dob" value="1990-01-01">
+                <input type="text" id="mas_placeOfBirth" placeholder="Place of Birth" value="Test City">
+                <input type="tel" id="mas_phone" placeholder="Phone" value="123456789">
+                <input type="email" id="mas_email" placeholder="Email" value="masul@example.com">
+                <textarea id="mas_address" placeholder="Address">Test Address</textarea>
+            </div>
+            <div>
+                <input type="text" id="mas_state" placeholder="State" value="Test State">
+                <input type="text" id="mas_lga" placeholder="LGA" value="Test LGA">
+                <input type="text" id="mas_zone" placeholder="Zone" value="SOKOTO ZONE">
+                <input type="text" id="mas_branch" placeholder="Branch Code" value="SK">
+                <input type="number" id="mas_year" placeholder="Year" value="2025">
+                <select id="mas_currentRank">
+                    <option value="Musa'id">Musa'id</option>
+                    <option value="Areef">Areef</option>
+                    <option value="Muqaddam">Muqaddam</option>
+                </select>
+                <select id="mas_source">
+                    <option value="proposed">Proposed</option>
+                    <option value="xghalibun">X-Ghalibun</option>
+                </select>
+                <input type="text" id="mas_intizarId" placeholder="Intizar ID (if X-Ghalibun)">
+                <input type="file" id="mas_photo" accept="image/*">
+            </div>
+        </div>
+        <button onclick="registerMasul()">Register Mas'ul</button>
+        <div id="masulResponse" class="response"></div>
+    </section>
+
+    <section id="dataSection" style="display:none;">
+        <h2>Data Retrieval</h2>
+        <button onclick="getMembers()">Get Members</button>
+        <button onclick="getMasuls()">Get Mas'uls</button>
+        <button onclick="getZones()">Get Zones</button>
+        <button onclick="getBranches()">Get Branches</button>
+        <button onclick="getAuditLog()">Get Audit Log</button>
+        <div id="dataResponse" class="response"></div>
+    </section>
+
+    <section id="actionSection" style="display:none;">
+        <h2>Actions (Admin only)</h2>
+        <div class="row">
+            <div>
+                <h3>Promote</h3>
+                <input type="text" id="promoteIntizarId" placeholder="Intizar ID">
+                <button onclick="promoteMember()">Promote Member</button>
+                <button onclick="promoteMasul()">Promote Mas'ul</button>
+            </div>
+            <div>
+                <h3>Transfer</h3>
+                <input type="text" id="transferIntizarId" placeholder="Intizar ID">
+                <input type="text" id="newBranchCode" placeholder="New Branch Code">
+                <button onclick="transferMember()">Transfer Member</button>
+                <button onclick="transferMasul()">Transfer Mas'ul</button>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <h3>Zone</h3>
+                <input type="text" id="zoneName" placeholder="Zone Name">
+                <input type="text" id="zoneId" placeholder="Zone ID (for edit/disable)">
+                <button onclick="addZone()">Add Zone</button>
+                <button onclick="editZone()">Edit Zone</button>
+                <button onclick="disableZone()">Disable Zone</button>
+                <button onclick="enableZone()">Enable Zone</button>
+            </div>
+            <div>
+                <h3>Branch</h3>
+                <input type="text" id="branchName" placeholder="Branch Name">
+                <input type="text" id="branchZone" placeholder="Zone Name">
+                <input type="text" id="branchCode" placeholder="Branch Code (for edit/disable)">
+                <button onclick="addBranch()">Add Branch</button>
+                <button onclick="editBranch()">Edit Branch</button>
+                <button onclick="disableBranch()">Disable Branch</button>
+                <button onclick="enableBranch()">Enable Branch</button>
+            </div>
+        </div>
+        <div>
+            <h3>Export</h3>
+            <button onclick="exportData('members')">Export Members CSV</button>
+            <button onclick="exportData('masuls')">Export Mas'uls CSV</button>
+        </div>
+        <div>
+            <h3>Config</h3>
+            <input type="text" id="configKey" placeholder="Key">
+            <input type="text" id="configValue" placeholder="Value">
+            <button onclick="getConfig()">Get Config</button>
+            <button onclick="updateConfig()">Update Config</button>
+        </div>
+        <div id="actionResponse" class="response"></div>
+    </section>
+
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNWIC90oeF-gqI8wcXnVZbxjQ0Y_RD6PwPnzo71FG7_lgp4VhR7BuYvYimdbej_-Q2/exec'; // REPLACE
+
+        let currentUser = null;
+
+        // Load user from localStorage
+        const savedUser = localStorage.getItem('testUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            showUser();
+        }
+
+        async function apiRequest(action, data = {}) {
+            const payload = { action, ...data };
+            if (currentUser) payload.user = currentUser;
+
+            const response = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return await response.json();
+        }
+
+        function displayResponse(containerId, data) {
+            const pre = document.createElement('pre');
+            pre.textContent = JSON.stringify(data, null, 2);
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            container.appendChild(pre);
+        }
+
+        function showUser() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('memberSection').style.display = 'block';
+            document.getElementById('masulSection').style.display = 'block';
+            document.getElementById('dataSection').style.display = 'block';
+            document.getElementById('actionSection').style.display = 'block';
+            document.getElementById('userDisplay').textContent = JSON.stringify(currentUser, null, 2);
+        }
+
+        function logout() {
+            localStorage.removeItem('testUser');
+            currentUser = null;
+            location.reload();
+        }
+
+        async function login() {
+            const role = document.getElementById('role').value;
+            const code = document.getElementById('accessCode').value;
+            try {
+                const result = await apiRequest('login', { role, code });
+                if (result.success) {
+                    currentUser = result.user;
+                    localStorage.setItem('testUser', JSON.stringify(currentUser));
+                    showUser();
+                    displayResponse('loginResponse', result);
+                } else {
+                    displayResponse('loginResponse', result);
+                }
+            } catch (err) {
+                displayResponse('loginResponse', { error: err.message });
+            }
+        }
+
+        // Helper to read file as base64
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function registerMember() {
+            const data = {
+                fullName: document.getElementById('m_fullName').value,
+                fatherName: document.getElementById('m_fatherName').value,
+                gender: document.getElementById('m_gender').value,
+                dob: document.getElementById('m_dob').value,
+                placeOfBirth: document.getElementById('m_placeOfBirth').value,
+                phone: document.getElementById('m_phone').value,
+                email: document.getElementById('m_email').value,
+                address: document.getElementById('m_address').value,
+                state: document.getElementById('m_state').value,
+                lga: document.getElementById('m_lga').value,
+                zone: document.getElementById('m_zone').value,
+                branch: document.getElementById('m_branch').value,
+                year: document.getElementById('m_year').value,
+                entryLevel: document.getElementById('m_entryLevel').value,
+                guardianName: document.getElementById('m_guardianName').value,
+                guardianPhone: document.getElementById('m_guardianPhone').value,
+                guardianAddress: document.getElementById('m_guardianAddress').value
+            };
+
+            const photoFile = document.getElementById('m_photo').files[0];
+            if (photoFile) {
+                data.photoBase64 = await readFileAsBase64(photoFile);
+                data.photoName = photoFile.name;
+            }
+
+            try {
+                const result = await apiRequest('registerMember', { data });
+                displayResponse('memberResponse', result);
+            } catch (err) {
+                displayResponse('memberResponse', { error: err.message });
+            }
+        }
+
+        async function registerMasul() {
+            const data = {
+                fullName: document.getElementById('mas_fullName').value,
+                fatherName: document.getElementById('mas_fatherName').value,
+                gender: document.getElementById('mas_gender').value,
+                dob: document.getElementById('mas_dob').value,
+                placeOfBirth: document.getElementById('mas_placeOfBirth').value,
+                phone: document.getElementById('mas_phone').value,
+                email: document.getElementById('mas_email').value,
+                address: document.getElementById('mas_address').value,
+                state: document.getElementById('mas_state').value,
+                lga: document.getElementById('mas_lga').value,
+                zone: document.getElementById('mas_zone').value,
+                branch: document.getElementById('mas_branch').value,
+                year: document.getElementById('mas_year').value,
+                currentRank: document.getElementById('mas_currentRank').value,
+                source: document.getElementById('mas_source').value,
+                intizarId: document.getElementById('mas_intizarId').value
+            };
+
+            const photoFile = document.getElementById('mas_photo').files[0];
+            if (photoFile) {
+                data.photoBase64 = await readFileAsBase64(photoFile);
+                data.photoName = photoFile.name;
+            }
+
+            try {
+                const result = await apiRequest('registerMasul', { data });
+                displayResponse('masulResponse', result);
+            } catch (err) {
+                displayResponse('masulResponse', { error: err.message });
+            }
+        }
+
+        async function getMembers() {
+            try {
+                const result = await apiRequest('getMembers', { page: 1, pageSize: 10 });
+                displayResponse('dataResponse', result);
+            } catch (err) {
+                displayResponse('dataResponse', { error: err.message });
+            }
+        }
+
+        async function getMasuls() {
+            try {
+                const result = await apiRequest('getMasuls', { page: 1, pageSize: 10 });
+                displayResponse('dataResponse', result);
+            } catch (err) {
+                displayResponse('dataResponse', { error: err.message });
+            }
+        }
+
+        async function getZones() {
+            try {
+                const result = await apiRequest('getZones', {});
+                displayResponse('dataResponse', result);
+            } catch (err) {
+                displayResponse('dataResponse', { error: err.message });
+            }
+        }
+
+        async function getBranches() {
+            try {
+                const result = await apiRequest('getBranches', {});
+                displayResponse('dataResponse', result);
+            } catch (err) {
+                displayResponse('dataResponse', { error: err.message });
+            }
+        }
+
+        async function getAuditLog() {
+            try {
+                const result = await apiRequest('getAuditLog', {});
+                displayResponse('dataResponse', result);
+            } catch (err) {
+                displayResponse('dataResponse', { error: err.message });
+            }
+        }
+
+        async function promoteMember() {
+            const intizarId = document.getElementById('promoteIntizarId').value;
+            if (!intizarId) return alert('Enter Intizar ID');
+            try {
+                const result = await apiRequest('promoteMember', { intizarId });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function promoteMasul() {
+            const intizarId = document.getElementById('promoteIntizarId').value;
+            if (!intizarId) return alert('Enter Intizar ID');
+            try {
+                const result = await apiRequest('promoteMasul', { intizarId });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function transferMember() {
+            const intizarId = document.getElementById('transferIntizarId').value;
+            const newBranch = document.getElementById('newBranchCode').value;
+            if (!intizarId || !newBranch) return alert('Enter ID and branch code');
+            try {
+                const result = await apiRequest('transferMember', { intizarId, newBranchCode: newBranch });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function transferMasul() {
+            const intizarId = document.getElementById('transferIntizarId').value;
+            const newBranch = document.getElementById('newBranchCode').value;
+            if (!intizarId || !newBranch) return alert('Enter ID and branch code');
+            try {
+                const result = await apiRequest('transferMasul', { intizarId, newBranchCode: newBranch });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function addZone() {
+            const zoneName = document.getElementById('zoneName').value;
+            if (!zoneName) return alert('Enter zone name');
+            try {
+                const result = await apiRequest('addZone', { zoneName });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function editZone() {
+            const zoneId = document.getElementById('zoneId').value;
+            const newName = document.getElementById('zoneName').value;
+            if (!zoneId || !newName) return alert('Enter zone ID and new name');
+            try {
+                const result = await apiRequest('editZone', { zoneId, newName });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function disableZone() {
+            const zoneId = document.getElementById('zoneId').value;
+            if (!zoneId) return alert('Enter zone ID');
+            try {
+                const result = await apiRequest('disableZone', { zoneId });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function enableZone() {
+            const zoneId = document.getElementById('zoneId').value;
+            if (!zoneId) return alert('Enter zone ID');
+            try {
+                const result = await apiRequest('enableZone', { zoneId });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function addBranch() {
+            const branchName = document.getElementById('branchName').value;
+            const zoneName = document.getElementById('branchZone').value;
+            if (!branchName || !zoneName) return alert('Enter branch name and zone');
+            try {
+                const result = await apiRequest('addBranch', { branchName, zoneName });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function editBranch() {
+            const branchCode = document.getElementById('branchCode').value;
+            const newName = document.getElementById('branchName').value;
+            const newZone = document.getElementById('branchZone').value;
+            if (!branchCode || !newName || !newZone) return alert('Enter branch code, new name, and new zone');
+            try {
+                const result = await apiRequest('editBranch', { branchCode, newName, newZone });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function disableBranch() {
+            const branchCode = document.getElementById('branchCode').value;
+            if (!branchCode) return alert('Enter branch code');
+            try {
+                const result = await apiRequest('disableBranch', { branchCode });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function enableBranch() {
+            const branchCode = document.getElementById('branchCode').value;
+            if (!branchCode) return alert('Enter branch code');
+            try {
+                const result = await apiRequest('enableBranch', { branchCode });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function exportData(type) {
+            try {
+                const result = await apiRequest('exportData', { type });
+                if (result.success) {
+                    // Create download link
+                    const blob = new Blob([result.csv], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = result.filename;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                }
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function getConfig() {
+            const key = document.getElementById('configKey').value;
+            if (!key) return alert('Enter key');
+            try {
+                const result = await apiRequest('getConfig', { key });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+
+        async function updateConfig() {
+            const key = document.getElementById('configKey').value;
+            const value = document.getElementById('configValue').value;
+            if (!key || !value) return alert('Enter key and value');
+            try {
+                const result = await apiRequest('updateConfig', { key, value });
+                displayResponse('actionResponse', result);
+            } catch (err) {
+                displayResponse('actionResponse', { error: err.message });
+            }
+        }
+    </script>
+</body>
+</html>
